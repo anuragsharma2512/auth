@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
-import React from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { axios } from "axios";
+import  axios  from "axios";
 
 export default function SignupPage() {
+
+    const router = useRouter();
 
     const [user, setUser] = React.useState({
         email: "",
@@ -12,9 +14,31 @@ export default function SignupPage() {
         username: "",
     })
 
-    const onSignup = async () => {
+    const [buttonDissable, setButtonDissable] =  React.useState(true);
 
+    const [loading, setLoading] = React.useState(false);
+
+    const onSignup = async () => {
+        try {
+            setLoading(true);
+            const response = await axios.post("/api/users/signup",user);
+            console.log("Signup success",response.data);
+            router.push("/login");
+
+        } catch (error:any) {
+            console.log("Signup failed",error.message)
+        }finally{
+            setLoading(false);
+        }
     }
+
+    useEffect(()=>{
+        if(user.email.length > 0 && user.password.length > 0 && user.username.length > 0){
+            setButtonDissable(false);
+        }else{
+            setButtonDissable(true);
+        }
+    },[user])
 
     return (
         <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-gray-900 via-gray-800 to-gray-900 px-4">
@@ -22,7 +46,7 @@ export default function SignupPage() {
             <div className="w-full max-w-md bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
                 
                 <h1 className="text-3xl font-bold text-center text-white mb-6">
-                    Create Account
+                    {loading ? "Loading..." : "Signup"}
                 </h1>
 
                 <div className="mb-4">
@@ -71,7 +95,7 @@ export default function SignupPage() {
                     onClick={onSignup}
                     className="w-full p-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition duration-200 shadow-lg"
                 >
-                    Signup
+                    {buttonDissable? "No Signup":"Signup"}
                 </button>
 
                 <div className="flex items-center my-6">
